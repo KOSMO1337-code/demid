@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Майнинг-ферма | Crypto Clicker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #0a0a0a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 12px;
+      margin: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Основной контейнер приложения */
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      background: #1a1a1a;
+      border-radius: 32px;
+      box-shadow: 0 20px 40px rgba(255, 235, 59, 0.15), 0 0 0 2px #ffeb3b;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 90vh;
+      backdrop-filter: blur(10px);
+    }
+
+    /* Шапка с пользователем */
+    .header {
+      background: #000000;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #ffeb3b;
+      color: #ffeb3b;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #2a2a2a;
+      padding: 6px 14px;
+      border-radius: 40px;
+      font-size: 14px;
+    }
+
+    .balance-badge {
+      background: #ffeb3b;
+      color: #000;
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 0 15px rgba(255, 235, 59, 0.5);
+      transition: transform 0.1s ease;
+    }
+
+    .balance-badge.pulse {
+      transform: scale(1.1);
+    }
+
+    /* Навигация */
+    .tabs {
+      display: flex;
+      background: #111;
+      border-bottom: 1px solid #333;
+    }
+
+    .tab-button {
+      flex: 1;
+      padding: 16px 10px;
+      background: transparent;
+      border: none;
+      color: #888;
+      font-weight: bold;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border-bottom: 3px solid transparent;
+      letter-spacing: 0.5px;
+    }
+
+    .tab-button.active {
+      color: #ffeb3b;
+      border-bottom: 3px solid #ffeb3b;
+      background: #1e1e1e;
+    }
+
+    /* Контент вкладок */
+    .tab-content {
+      display: none;
+      flex: 1;
+      padding: 20px;
+      background: #1a1a1a;
+      overflow-y: auto;
+      flex-direction: column;
+    }
+
+    .tab-content.active {
+      display: flex;
+    }
+
+    /* Ферма */
+    .farm-stats {
+      background: #000;
+      border-radius: 20px;
+      padding: 24px 16px;
+      text-align: center;
+      margin-bottom: 24px;
+      border: 1px solid #ffeb3b;
+    }
+
+    .hash-power {
+      color: #ffeb3b;
+      font-size: 28px;
+      font-weight: 800;
+      margin: 8px 0;
+    }
+
+    .income-text {
+      color: #ccc;
+      font-size: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Область для тапания */
+    .tap-area {
+      background: radial-gradient(circle, #2a2a2a 0%, #1a1a1a 100%);
+      border-radius: 50%;
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border: 3px solid #ffeb3b;
+      box-shadow: 0 0 30px rgba(255, 235, 59, 0.3), 0 0 60px rgba(255, 235, 59, 0.1);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tap-area:active {
+      transform: scale(0.95);
+      box-shadow: 0 0 50px rgba(255, 235, 59, 0.5), 0 0 80px rgba(255, 235, 59, 0.2);
+    }
+
+    .tap-icon {
+      font-size: 50px;
+      margin-bottom: 8px;
+      pointer-events: none;
+    }
+
+    .tap-text {
+      color: #ffeb3b;
+      font-weight: bold;
+      font-size: 18px;
+      pointer-events: none;
+    }
+
+    .tap-per-click {
+      color: #aaa;
+      font-size: 13px;
+      margin-top: 4px;
+      pointer-events: none;
+    }
+
+    /* Анимация вылетающих чисел */
+    .float-number {
+      position: absolute;
+      color: #ffeb3b;
+      font-weight: bold;
+      font-size: 20px;
+      pointer-events: none;
+      animation: floatUp 0.8s ease-out forwards;
+      text-shadow: 0 0 10px rgba(255, 235, 59, 0.5);
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-60px) scale(1.3);
+      }
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .owned-card-item {
+      background: #222;
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 6px solid #ffeb3b;
+    }
+
+    .owned-card-info {
+      color: #fff;
+    }
+
+    .owned-card-name {
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .owned-card-count {
+      color: #ffeb3b;
+      font-weight: bold;
+      background: #000;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    /* Магазин */
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .mining-card {
+      background: #202020;
+      border-radius: 20px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      border: 1px solid #333;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+    }
+
+    .mining-card:hover {
+      border-color: #ffeb3b;
+    }
+
+    .card-title {
+      font-weight: 800;
+      font-size: 18px;
+      color: #ffeb3b;
+      margin-bottom: 4px;
+    }
+
+    .card-income {
+      color: #4caf50;
+      font-weight: bold;
+      margin: 6px 0;
+      font-size: 14px;
+    }
+
+    .card-price {
+      color: #ffffff;
+      background: #000;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: bold;
+      margin: 8px 0;
+    }
+
+    .buy-button {
+      background: #ffeb3b;
+      color: #000;
+      border: none;
+      font-weight: bold;
+      padding: 10px 18px;
+      border-radius: 30px;
+      font-size: 14px;
+      cursor: pointer;
+      width: 100%;
+      transition: 0.2s;
+      margin-top: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .buy-button:active {
+      transform: scale(0.95);
+    }
+
+    .buy-button:disabled {
+      background: #555;
+      color: #aaa;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .empty-farm {
+      color: #666;
+      text-align: center;
+      padding: 30px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Заголовок с Telegram User -->
+    <div class="header">
+      <div class="user-info" id="userDisplay">
+        ⚡ Загрузка...
+      </div>
+      <div class="balance-badge" id="balanceDisplay">
+        💰 0.00
+      </div>
+    </div>
+
+    <!-- Кнопки вкладок -->
+    <div class="tabs">
+      <button class="tab-button active" id="tabFarmButton">🎮 Ферма</button>
+      <button class="tab-button" id="tabShopButton">🛒 Магазин</button>
+    </div>
+
+    <!-- Вкладка Ферма -->
+    <div class="tab-content active" id="farmTab">
+      <!-- Область для тапания -->
+      <div class="tap-area" id="tapArea">
+        <div class="tap-icon">⛏️</div>
+        <div class="tap-text">ТАПАЙ</div>
+        <div class="tap-per-click" id="tapPerClick">+1.00 за клик</div>
+      </div>
+
+      <div class="farm-stats">
+        <div style="font-size: 16px; color: #aaa;">ОБЩИЙ ХЕШРЕЙТ</div>
+        <div class="hash-power" id="totalHash">0.00 H/s</div>
+        <div class="income-text">
+          <span>⚡</span> <span id="incomePerSecond">0.00</span> <span>монет/сек</span>
+        </div>
+      </div>
+      <h3 style="color: #ffeb3b; margin-bottom: 12px;">🖥️ Мои видеокарты</h3>
+      <div id="ownedCardsContainer" class="card-list">
+        <div class="empty-farm">Нет купленных карт</div>
+      </div>
+    </div>
+
+    <!-- Вкладка Магазин -->
+    <div class="tab-content" id="shopTab">
+      <h3 style="color: #ffeb3b; margin-bottom: 8px;">🛒 Доступные GPU</h3>
+      <div class="shop-grid" id="shopGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- Telegram SDK проверка и тактильный отклик ----------
+      let tg = null;
+      let currentUser = 'Гость';
+      
+      if (window.Telegram && window.Telegram.WebApp) {
+        tg = window.Telegram.WebApp;
+        tg.ready();
+        // Установка цвета темы для соответствия стилю (желтый/черный)
+        tg.setHeaderColor('#000000');
+        tg.setBackgroundColor('#1a1a1a');
+        
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+          const user = tg.initDataUnsafe.user;
+          currentUser = user.first_name || user.username || 'Майнер';
+        } else {
+          currentUser = 'WebApp User';
+        }
+      }
+
+      function hapticImpact(style = 'light') {
+        if (tg && tg.HapticFeedback) {
+          tg.HapticFeedback.impactOccurred(style);
+        }
+      }
+
+      // ---------- Константы видеокарт ----------
+      const MINING_CARDS = [
+        { id: 'gtx1050', name: 'GTX 1050', basePrice: 15, income: 0.5 },
+        { id: 'gtx1060', name: 'GTX 1060', basePrice: 30, income: 1.2 },
+        { id: 'gtx1070', name: 'GTX 1070', basePrice: 70, income: 2.5 },
+        { id: 'gtx1080', name: 'GTX 1080', basePrice: 150, income: 5.0 },
+        { id: 'rtx2060', name: 'RTX 2060', basePrice: 300, income: 11.0 },
+        { id: 'rtx3070', name: 'RTX 3070', basePrice: 650, income: 24.0 },
+        { id: 'rtx3080', name: 'RTX 3080', basePrice: 1400, income: 55.0 },
+        { id: 'rtx4090', name: 'RTX 4090', basePrice: 3000, income: 120.0 }
+      ];
+
+      // ---------- Состояние приложения ----------
+      let balance = 0.0;
+      // ownedCards: объект, где ключ - id карты, значение - количество
+      let ownedCards = {};
+      
+      // Базовое значение клика
+      const BASE_TAP_VALUE = 1.0;
+      // Множитель клика от видеокарт
+      let tapMultiplier = 1.0;
+
+      // ---------- DOM элементы ----------
+      const userDisplayEl = document.getElementById('userDisplay');
+      const balanceDisplayEl = document.getElementById('balanceDisplay');
+      const totalHashEl = document.getElementById('totalHash');
+      const incomePerSecondEl = document.getElementById('incomePerSecond');
+      const ownedCardsContainer = document.getElementById('ownedCardsContainer');
+      const shopGridEl = document.getElementById('shopGrid');
+      const tapAreaEl = document.getElementById('tapArea');
+      const tapPerClickEl = document.getElementById('tapPerClick');
+      
+      const farmTab = document.getElementById('farmTab');
+      const shopTab = document.getElementById('shopTab');
+      const tabFarmButton = document.getElementById('tabFarmButton');
+      const tabShopButton = document.getElementById('tabShopButton');
+
+      // ---------- Вспомогательные функции ----------
+      function formatNumber(num) {
+        return Number(num).toFixed(2);
+      }
+
+      // Вычисление общего дохода в секунду
+      function calculateTotalIncome() {
+        let total = 0;
+        for (let cardId in ownedCards) {
+          const count = ownedCards[cardId];
+          const card = MINING_CARDS.find(c => c.id === cardId);
+          if (card) {
+            total += card.income * count;
+          }
+        }
+        return total;
+      }
+
+      // Вычисление множителя клика на основе купленных карт
+      function calculateTapMultiplier() {
+        let totalCards = 0;
+        for (let cardId in ownedCards) {
+          totalCards += ownedCards[cardId];
+        }
+        // Каждая карта увеличивает множитель на 0.1 (минимум 1.0)
+        return 1.0 + (totalCards * 0.1);
+      }
+
+      // Получение текущей цены карты по формуле
+      function getCurrentPrice(card) {
+        const count = ownedCards[card.id] || 0;
+        return Math.floor(card.basePrice * Math.pow(1.5, count));
+      }
+
+      // Значение одного клика с учетом множителя
+      function getTapValue() {
+        return BASE_TAP_VALUE * tapMultiplier;
+      }
+
+      // Обновление UI полностью
+      function updateUI() {
+        // Баланс
+        balanceDisplayEl.textContent = `💰 ${formatNumber(balance)}`;
+        
+        // Доход и хешрейт
+        const income = calculateTotalIncome();
+        totalHashEl.textContent = `${formatNumber(income)} H/s`;
+        incomePerSecondEl.textContent = formatNumber(income);
+        
+        // Обновление множителя клика
+        tapMultiplier = calculateTapMultiplier();
+        const tapValue = getTapValue();
+        tapPerClickEl.textContent = `+${formatNumber(tapValue)} за клик`;
+        
+        // Отображение купленных карт на вкладке Ферма
+        renderOwnedCards();
+        
+        // Перерисовка магазина (цены могли измениться после покупки)
+        renderShop();
+        
+        // Сохранение состояния
+        saveState();
+      }
+
+      // Функция тапания
+      function handleTap(event) {
+        // Предотвращаем двойное срабатывание на мобильных устройствах
+        event.preventDefault();
+        
+        const tapValue = getTapValue();
+        balance += tapValue;
+        balance = Math.round(balance * 100) / 100;
+        
+        // Тактильный отклик
+        hapticImpact('light');
+        
+        // Анимация вылетающего числа
+        createFloatingNumber(event, tapValue);
+        
+        // Анимация пульсации баланса
+        balanceDisplayEl.classList.add('pulse');
+        setTimeout(() => {
+          balanceDisplayEl.classList.remove('pulse');
+        }, 100);
+        
+        updateUI();
+      }
+
+      // Создание анимированного числа при тапе
+      function createFloatingNumber(event, value) {
+        const floatEl = document.createElement('div');
+        floatEl.className = 'float-number';
+        floatEl.textContent = `+${formatNumber(value)}`;
+        
+        // Позиционирование относительно области тапа
+        const rect = tapAreaEl.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        
+        floatEl.style.left = `${x}px`;
+        floatEl.style.top = `${y}px`;
+        
+        tapAreaEl.appendChild(floatEl);
+        
+        // Удаление элемента после анимации
+        setTimeout(() => {
+          if (floatEl.parentNode) {
+            floatEl.parentNode.removeChild(floatEl);
+          }
+        }, 800);
+      }
+
+      // Рендер списка купленных карт
+      function renderOwnedCards() {
+        if (!ownedCardsContainer) return;
+        
+        const ownedEntries = Object.entries(ownedCards).filter(([_, count]) => count > 0);
+        
+        if (ownedEntries.length === 0) {
+          ownedCardsContainer.innerHTML = '<div class="empty-farm">Нет купленных карт</div>';
+          return;
+        }
+        
+        let html = '';
+        ownedEntries.forEach(([cardId, count]) => {
+          const card = MINING_CARDS.find(c => c.id === cardId);
+          if (!card) return;
+          const totalIncomeFromCard = card.income * count;
+          html += `
+            <div class="owned-card-item">
+              <div class="owned-card-info">
+                <div class="owned-card-name">${card.name}</div>
+                <div style="font-size: 13px; color: #aaa;">${card.income} H/s каждая</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="color:#ffeb3b;">+${formatNumber(totalIncomeFromCard)} H/s</span>
+                <span class="owned-card-count">x${count}</span>
+              </div>
+            </div>
+          `;
+        });
+        ownedCardsContainer.innerHTML = html;
+      }
+
+      // Рендер сетки магазина
+      function renderShop() {
+        if (!shopGridEl) return;
+        let html = '';
+        MINING_CARDS.forEach(card => {
+          const count = ownedCards[card.id] || 0;
+          const price = getCurrentPrice(card);
+          const canAfford = balance >= price;
+          html += `
+            <div class="mining-card">
+              <div class="card-title">${card.name}</div>
+              <div class="card-income">⚡ ${card.income} H/s</div>
+              <div class="card-price">💵 ${price} монет</div>
+              <div style="font-size:12px; color:#aaa; margin-bottom:4px;">Куплено: ${count}</div>
+              <button class="buy-button" data-card-id="${card.id}" ${!canAfford ? 'disabled' : ''}>
+                Купить
+              </button>
+            </div>
+          `;
+        });
+        shopGridEl.innerHTML = html;
+        
+        // Навешиваем обработчики на кнопки покупки
+        document.querySelectorAll('.buy-button').forEach(button => {
+          button.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const cardId = this.getAttribute('data-card-id');
+            if (cardId) buyCard(cardId);
+          });
+        });
+      }
+
+      // Покупка карты
+      function buyCard(cardId) {
+        const card = MINING_CARDS.find(c => c.id === cardId);
+        if (!card) return;
+        
+        const price = getCurrentPrice(card);
+        if (balance < price) {
+          hapticImpact('medium');
+          return;
+        }
+        
+        // Списываем средства
+        balance -= price;
+        // Увеличиваем количество
+        if (!ownedCards[cardId]) {
+          ownedCards[cardId] = 0;
+        }
+        ownedCards[cardId] += 1;
+        
+        hapticImpact('success');
+        updateUI();
+      }
+
+      // Инициализация майнинга (интервал)
+      function startMiningInterval() {
+        setInterval(() => {
+          const income = calculateTotalIncome();
+          if (income > 0) {
+            balance += income;
+            // Округляем до 2 знаков, чтобы избежать проблем с плавающей точкой
+            balance = Math.round(balance * 100) / 100;
+            updateUI();
+          }
+        }, 1000);
+      }
+
+      // ---------- Сохранение и загрузка ----------
+      function saveState() {
+        const state = {
+          balance: balance,
+          ownedCards: ownedCards
+        };
+        try {
+          localStorage.setItem('miningFarmState', JSON.stringify(state));
+        } catch (e) {
+          console.warn('Не удалось сохранить состояние', e);
+        }
+      }
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem('miningFarmState');
+          if (saved) {
+            const state = JSON.parse(saved);
+            if (typeof state.balance === 'number') {
+              balance = state.balance;
+            }
+            if (state.ownedCards && typeof state.ownedCards === 'object') {
+              ownedCards = state.ownedCards;
+            }
+          }
+        } catch (e) {
+          console.warn('Ошибка загрузки сохранения', e);
+        }
+      }
+
+      // ---------- Переключение вкладок ----------
+      function switchTab(tabId) {
+        // Скрыть все вкладки контента
+        farmTab.classList.remove('active');
+        shopTab.classList.remove('active');
+        // Убрать активный класс с кнопок
+        tabFarmButton.classList.remove('active');
+        tabShopButton.classList.remove('active');
+        
+        if (tabId === 'farm') {
+          farmTab.classList.add('active');
+          tabFarmButton.classList.add('active');
+        } else if (tabId === 'shop') {
+          shopTab.classList.add('active');
+          tabShopButton.classList.add('active');
+        }
+      }
+
+      // ---------- Инициализация приложения ----------
+      function init() {
+        // Установка имени пользователя
+        userDisplayEl.textContent = `👤 ${currentUser}`;
+        
+        // Загрузка сохраненных данных
+        loadState();
+        
+        // Первичная отрисовка
+        updateUI();
+        
+        // Запуск интервала майнинга
+        startMiningInterval();
+        
+        // Обработчики тапания
+        tapAreaEl.addEventListener('click', handleTap);
+        tapAreaEl.addEventListener('touchstart', function(e) {
+          e.preventDefault();
+          handleTap(e.touches[0]);
+        }, { passive: false });
+        
+        // Обработчики вкладок
+        tabFarmButton.addEventListener('click', () => {
+          switchTab('farm');
+          hapticImpact('light');
+        });
+        tabShopButton.addEventListener('click', () => {
+          switchTab('shop');
+          hapticImpact('light');
+        });
+        
+        // Дополнительно: при клике на баланс (для теста) ничего не делаем, но можно добавить легкий отклик
+        balanceDisplayEl.addEventListener('click', () => {
+          hapticImpact('medium');
+        });
+      }
+
+      // Запуск после полной загрузки DOM
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
